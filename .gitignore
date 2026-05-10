@@ -1,0 +1,9 @@
+.build/
+dist/
+*.o
+*.d
+*.dia
+.DS_Store
+*.xcuserstate
+xcuserdata/
+*.swp

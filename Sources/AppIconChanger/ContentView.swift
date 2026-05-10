@@ -111,6 +111,7 @@ private struct ApplicationRow: View {
 
 private struct ApplicationDetail: View {
     @EnvironmentObject private var store: ApplicationStore
+    @EnvironmentObject private var library: IconLibraryStore
     let app: ApplicationInfo
 
     var body: some View {
@@ -119,6 +120,7 @@ private struct ApplicationDetail: View {
                 header
                 iconPicker
                 actions
+                iconLibrarySection
                 metadata
             }
             .padding(32)
@@ -126,6 +128,18 @@ private struct ApplicationDetail: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(Color(nsColor: .windowBackgroundColor))
+        .sheet(isPresented: $library.showingManagement) {
+            IconLibraryManageView()
+                .environmentObject(library)
+        }
+    }
+
+    private var iconLibrarySection: some View {
+        IconLibraryView { url in
+            store.selectedIconURL = url
+            store.applySelectedIcon()
+        }
+        .environmentObject(library)
     }
 
     private var header: some View {
