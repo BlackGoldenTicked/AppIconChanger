@@ -3,17 +3,17 @@
 import PackageDescription
 
 let package = Package(
-    name: "AppIconChanger",
+    name: "Miso",
     platforms: [
         .macOS(.v14)
     ],
     products: [
-        .executable(name: "AppIconChanger", targets: ["AppIconChanger"])
+        .executable(name: "Miso", targets: ["Miso"])
     ],
     targets: [
         .executableTarget(
-            name: "AppIconChanger",
-            path: "Sources/AppIconChanger"
+            name: "Miso",
+            path: "Sources/Miso"
         )
     ]
 )

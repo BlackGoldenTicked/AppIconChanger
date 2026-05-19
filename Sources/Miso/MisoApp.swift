@@ -1,7 +1,7 @@
 import SwiftUI
 
 @main
-struct AppIconChangerApp: App {
+struct MisoApp: App {
     @StateObject private var appStore = ApplicationStore()
     @StateObject private var libraryStore = IconLibraryStore()
 

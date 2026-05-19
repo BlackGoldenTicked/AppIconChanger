@@ -23,18 +23,18 @@ jobs:
       - name: Zip app
         run: |
           cd dist
-          zip -r --symlinks AppIconChanger.zip AppIconChanger.app
+          zip -r --symlinks Miso.zip Miso.app
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: AppIconChanger
-          path: dist/AppIconChanger.zip
+          name: Miso
+          path: dist/Miso.zip
           retention-days: 30
 
       - name: Create GitHub Release
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
-          files: dist/AppIconChanger.zip
+          files: dist/Miso.zip
           generate_release_notes: true
