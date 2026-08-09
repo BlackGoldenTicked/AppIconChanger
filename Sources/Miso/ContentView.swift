@@ -3,6 +3,8 @@ import SwiftUI
 
 struct ContentView: View {
     @EnvironmentObject private var store: ApplicationStore
+    @EnvironmentObject private var scheduleStore: IconScheduleStore
+    @EnvironmentObject private var libraryStore: IconLibraryStore
 
     var body: some View {
         NavigationSplitView {
@@ -32,6 +34,13 @@ struct ContentView: View {
                 }
                 Spacer()
                 Button {
+                    scheduleStore.showingSchedule = true
+                } label: {
+                    Image(systemName: "calendar.badge.clock")
+                }
+                .help("每周图标日程")
+
+                Button {
                     store.scanApplications()
                 } label: {
                     Image(systemName: "arrow.clockwise")
@@ -49,6 +58,12 @@ struct ContentView: View {
             .searchable(text: $store.searchText, prompt: "Search apps")
         }
         .navigationSplitViewColumnWidth(min: 300, ideal: 360)
+        .sheet(isPresented: $scheduleStore.showingSchedule) {
+            IconScheduleView()
+                .environmentObject(scheduleStore)
+                .environmentObject(store)
+                .environmentObject(libraryStore)
+        }
     }
 
     private var detail: some View {
@@ -112,6 +127,7 @@ private struct ApplicationRow: View {
 private struct ApplicationDetail: View {
     @EnvironmentObject private var store: ApplicationStore
     @EnvironmentObject private var library: IconLibraryStore
+    @EnvironmentObject private var scheduleStore: IconScheduleStore
     let app: ApplicationInfo
 
     var body: some View {
@@ -120,6 +136,7 @@ private struct ApplicationDetail: View {
                 header
                 iconPicker
                 actions
+                scheduleShortcut
                 iconLibrarySection
                 metadata
             }
@@ -237,6 +254,39 @@ private struct ApplicationDetail: View {
 
             Spacer()
         }
+    }
+
+    private var scheduleShortcut: some View {
+        Button {
+            if !scheduleStore.schedules.contains(where: { $0.appPath == app.path }) {
+                scheduleStore.addSchedule(appPath: app.path, appName: app.name)
+            }
+            scheduleStore.showingSchedule = true
+        } label: {
+            HStack(spacing: 10) {
+                Image(systemName: "calendar.badge.clock")
+                    .font(.title3)
+                    .foregroundStyle(.blue)
+                    .frame(width: 32)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("每周图标日程")
+                        .font(.subheadline.weight(.medium))
+                    Text(scheduleStore.schedules.contains(where: { $0.appPath == app.path })
+                         ? "已配置 — 点击管理"
+                         : "为此应用设置每天自动切换图标")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer()
+                Image(systemName: "chevron.right")
+                    .font(.caption)
+                    .foregroundStyle(.tertiary)
+            }
+            .padding(12)
+            .background(.regularMaterial)
+            .clipShape(RoundedRectangle(cornerRadius: 8))
+        }
+        .buttonStyle(.plain)
     }
 
     private var metadata: some View {
