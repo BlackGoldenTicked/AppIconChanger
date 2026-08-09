@@ -2,6 +2,13 @@ import AppKit
 import SwiftUI
 import UniformTypeIdentifiers
 
+private let iconContentTypes: [UTType] = [
+    UTType(filenameExtension: "icns") ?? .data,
+    .png,
+]
+
+private let iconExtensions: Set<String> = ["icns", "png"]
+
 // MARK: - Main schedule view (presented as sheet)
 
 struct IconScheduleView: View {
@@ -495,7 +502,7 @@ private struct SlotPickerPopover: View {
 
     private func pickFromFileSystem() {
         let panel = NSOpenPanel()
-        panel.allowedContentTypes = [UTType(filenameExtension: "icns") ?? .data]
+        panel.allowedContentTypes = iconContentTypes
         panel.canChooseFiles = true
         panel.canChooseDirectories = false
         panel.allowsMultipleSelection = false

@@ -103,13 +103,13 @@ final class IconLibraryStore: ObservableObject {
                     at: url, includingPropertiesForKeys: nil, options: .skipsHiddenFiles
                 ) else { continue }
                 for f in items.sorted(by: { $0.lastPathComponent < $1.lastPathComponent })
-                where f.pathExtension.lowercased() == "icns" {
+                where ["icns", "png"].contains(f.pathExtension.lowercased()) {
                     guard seen.insert(f.path).inserted else { continue }
                     result.append(ResolvedIcon(id: f.path, url: f,
                         name: f.deletingPathExtension().lastPathComponent))
                 }
             } else {
-                guard url.pathExtension.lowercased() == "icns",
+                guard ["icns", "png"].contains(url.pathExtension.lowercased()),
                       FileManager.default.fileExists(atPath: url.path),
                       seen.insert(url.path).inserted else { continue }
                 result.append(ResolvedIcon(id: url.path, url: url,

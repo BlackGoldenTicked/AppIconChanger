@@ -190,7 +190,10 @@ private struct CollectionEditor: View {
         panel.canChooseFiles = true
         panel.canChooseDirectories = false
         panel.allowsMultipleSelection = true
-        panel.allowedContentTypes = [UTType(filenameExtension: "icns") ?? .data]
+        panel.allowedContentTypes = [
+            UTType(filenameExtension: "icns") ?? .data,
+            .png,
+        ]
         panel.message = "选择 .icns 图标文件"
         guard panel.runModal() == .OK else { return }
         for url in panel.urls {

@@ -33,7 +33,10 @@ final class ApplicationStore: ObservableObject {
 
     func chooseIcon() {
         let panel = NSOpenPanel()
-        panel.allowedContentTypes = [UTType(filenameExtension: "icns") ?? .data]
+        panel.allowedContentTypes = [
+            UTType(filenameExtension: "icns") ?? .data,
+            .png,
+        ]
         panel.canChooseFiles = true
         panel.canChooseDirectories = false
         panel.allowsMultipleSelection = false
