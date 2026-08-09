@@ -8,8 +8,37 @@ final class ApplicationStore: ObservableObject {
     @Published var selectedApplication: ApplicationInfo?
     @Published var searchText: String = ""
     @Published var isWorking: Bool = false
-    @Published var statusMessage: String = "Ready"
+    @Published var status: AppStatus = .ready
     @Published var selectedIconURL: URL?
+
+    enum AppStatus {
+        case ready
+        case scanning
+        case found(Int)
+        case loadIconFailed
+        case applyingIcon
+        case applySuccess(String)
+        case applyFailed(String)
+        case restoringIcon
+        case restoreSuccess
+        case restoreFailed
+    }
+
+    var statusMessage: String {
+        switch status {
+        case .ready: L.ready
+        case .scanning: L.scanning
+        case .found(let n): L.foundApps(n)
+        case .loadIconFailed: L.loadIconFailed
+        case .applyingIcon: L.applyingIcon
+        case .applySuccess(let name): L.applySuccess(name)
+        case .applyFailed(let name): L.applyFailed(name)
+        case .restoringIcon: L.restoringIcon
+        case .restoreSuccess: L.restoreSuccess
+        case .restoreFailed: L.restoreFailed
+        }
+    }
+
 
     var filteredApplications: [ApplicationInfo] {
         guard !searchText.isEmpty else { return applications }
@@ -22,12 +51,12 @@ final class ApplicationStore: ObservableObject {
     func scanApplications() {
         guard !isWorking else { return }
         isWorking = true
-        statusMessage = "Scanning…"
+        status = .scanning
         Task {
             let apps = await Self.collectApps()
             applications = apps
             isWorking = false
-            statusMessage = "Found \(apps.count) applications"
+            status = .found(apps.count)
         }
     }
 
@@ -48,31 +77,31 @@ final class ApplicationStore: ObservableObject {
     func applySelectedIcon() {
         guard let app = selectedApplication, let iconURL = selectedIconURL else { return }
         guard let image = NSImage(contentsOf: iconURL) else {
-            statusMessage = "Failed to load icon file"
+            status = .loadIconFailed
             return
         }
         isWorking = true
-        statusMessage = "Applying icon…"
+        status = .applyingIcon
         let path = app.path
         let appName = app.name
         Task {
             let success = await Self.setIcon(image, forFile: path)
             isWorking = false
-            statusMessage = success
-                ? "Icon applied — relaunch \(appName) to see changes"
-                : "Failed — check write permissions for \(appName)"
+            status = success
+                ? .applySuccess(appName)
+                : .applyFailed(appName)
         }
     }
 
     func restoreOriginalIcon() {
         guard let app = selectedApplication else { return }
         isWorking = true
-        statusMessage = "Restoring icon…"
+        status = .restoringIcon
         let path = app.path
         Task {
             let success = await Self.setIcon(nil, forFile: path)
             isWorking = false
-            statusMessage = success ? "Icon restored" : "Failed to restore icon"
+            status = success ? .restoreSuccess : .restoreFailed
         }
     }
 

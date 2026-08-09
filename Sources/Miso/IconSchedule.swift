@@ -7,26 +7,27 @@ enum Weekday: Int, Codable, CaseIterable, Comparable {
     case monday = 1, tuesday, wednesday, thursday, friday, saturday, sunday
 
     var label: String {
+        let zh = (UserDefaults.standard.string(forKey: "com.appicm.language") ?? "zh") == "zh"
         switch self {
-        case .monday: "周一"
-        case .tuesday: "周二"
-        case .wednesday: "周三"
-        case .thursday: "周四"
-        case .friday: "周五"
-        case .saturday: "周六"
-        case .sunday: "周日"
+        case .monday:    return zh ? "周一" : "Mon"
+        case .tuesday:   return zh ? "周二" : "Tue"
+        case .wednesday: return zh ? "周三" : "Wed"
+        case .thursday:  return zh ? "周四" : "Thu"
+        case .friday:    return zh ? "周五" : "Fri"
+        case .saturday:  return zh ? "周六" : "Sat"
+        case .sunday:    return zh ? "周日" : "Sun"
         }
     }
 
     var shortEnglish: String {
         switch self {
-        case .monday: "Mon"
-        case .tuesday: "Tue"
+        case .monday:    "Mon"
+        case .tuesday:   "Tue"
         case .wednesday: "Wed"
-        case .thursday: "Thu"
-        case .friday: "Fri"
-        case .saturday: "Sat"
-        case .sunday: "Sun"
+        case .thursday:  "Thu"
+        case .friday:    "Fri"
+        case .saturday:  "Sat"
+        case .sunday:    "Sun"
         }
     }
 
@@ -152,14 +153,14 @@ final class IconScheduleStore: ObservableObject {
             let url = URL(fileURLWithPath: iconPath)
             guard FileManager.default.fileExists(atPath: iconPath),
                   let image = NSImage(contentsOf: url) else {
-                log.append("⚠ \(schedule.appName): 图标文件不存在 \(iconPath)")
+                log.append(L.logIconMissing(schedule.appName, iconPath))
                 continue
             }
             let success = NSWorkspace.shared.setIcon(image, forFile: schedule.appPath, options: [])
             if success {
-                log.append("✓ \(schedule.appName): 已切换到 \(weekday.label) 图标")
+                log.append(L.logSwitched(schedule.appName, weekday.label))
             } else {
-                log.append("✗ \(schedule.appName): 切换失败，请检查权限")
+                log.append(L.logFailed(schedule.appName))
             }
         }
 

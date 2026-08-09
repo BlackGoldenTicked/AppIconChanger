@@ -14,6 +14,14 @@ struct IconCollectionConfig: Identifiable, Codable {
     var name: String
     var sources: [IconSourceConfig]
 
+    @MainActor
+    var displayName: String {
+        if name == "默认" || name == "Default" {
+            return L.defaultCollectionName
+        }
+        return name
+    }
+
     init(id: UUID = .init(), name: String, sources: [IconSourceConfig] = []) {
         self.id = id
         self.name = name
@@ -59,7 +67,7 @@ final class IconLibraryStore: ObservableObject {
             config = cfg
         } else {
             config = IconLibraryConfig(collections: [
-                IconCollectionConfig(name: "默认")
+                IconCollectionConfig(name: L.defaultCollectionName)
             ])
         }
     }

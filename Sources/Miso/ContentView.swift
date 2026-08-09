@@ -5,6 +5,7 @@ struct ContentView: View {
     @EnvironmentObject private var store: ApplicationStore
     @EnvironmentObject private var scheduleStore: IconScheduleStore
     @EnvironmentObject private var libraryStore: IconLibraryStore
+    @EnvironmentObject private var strings: Strings
 
     var body: some View {
         NavigationSplitView {
@@ -26,26 +27,29 @@ struct ContentView: View {
                     .font(.title2)
                     .foregroundStyle(.blue)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Applications")
+                    Text(strings.applications)
                         .font(.headline)
-                    Text("\(store.filteredApplications.count) visible")
+                    Text(strings.visibleCount(store.filteredApplications.count))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
                 Spacer()
+
+                languagePicker
+
                 Button {
                     scheduleStore.showingSchedule = true
                 } label: {
                     Image(systemName: "calendar.badge.clock")
                 }
-                .help("每周图标日程")
+                .help(strings.weeklySchedule)
 
                 Button {
                     store.scanApplications()
                 } label: {
                     Image(systemName: "arrow.clockwise")
                 }
-                .help("Rescan applications")
+                .help(strings.rescanApps)
                 .disabled(store.isWorking)
             }
             .padding(16)
@@ -55,7 +59,7 @@ struct ContentView: View {
                     .tag(app)
             }
             .listStyle(.sidebar)
-            .searchable(text: $store.searchText, prompt: "Search apps")
+            .searchable(text: $store.searchText, prompt: strings.searchApps)
         }
         .navigationSplitViewColumnWidth(min: 300, ideal: 360)
         .sheet(isPresented: $scheduleStore.showingSchedule) {
@@ -63,7 +67,25 @@ struct ContentView: View {
                 .environmentObject(scheduleStore)
                 .environmentObject(store)
                 .environmentObject(libraryStore)
+                .environmentObject(strings)
         }
+    }
+
+    private var languagePicker: some View {
+        Button {
+            let allLangs = AppLanguage.allCases
+            let idx = allLangs.firstIndex(of: strings.language) ?? 0
+            strings.language = allLangs[(idx + 1) % allLangs.count]
+        } label: {
+            HStack(spacing: 3) {
+                Image(systemName: "globe")
+                Text(strings.language.displayName)
+                    .font(.caption2)
+            }
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(.secondary)
+        .help(strings.language_)
     }
 
     private var detail: some View {
@@ -72,9 +94,9 @@ struct ContentView: View {
                 ApplicationDetail(app: app)
             } else {
                 ContentUnavailableView(
-                    "No Application Selected",
+                    strings.noAppSelected,
                     systemImage: "app.badge",
-                    description: Text("Select an application from the sidebar.")
+                    description: Text(strings.selectAppHint)
                 )
             }
         }
@@ -128,6 +150,7 @@ private struct ApplicationDetail: View {
     @EnvironmentObject private var store: ApplicationStore
     @EnvironmentObject private var library: IconLibraryStore
     @EnvironmentObject private var scheduleStore: IconScheduleStore
+    @EnvironmentObject private var strings: Strings
     let app: ApplicationInfo
 
     var body: some View {
@@ -148,6 +171,7 @@ private struct ApplicationDetail: View {
         .sheet(isPresented: $library.showingManagement) {
             IconLibraryManageView()
                 .environmentObject(library)
+                .environmentObject(strings)
         }
     }
 
@@ -180,7 +204,7 @@ private struct ApplicationDetail: View {
                     .foregroundStyle(.tertiary)
                 if let url = macosIconsURL {
                     Link(destination: url) {
-                        Label("Search icons on macosicons.com", systemImage: "arrow.up.right.square")
+                        Label(strings.searchIconsOnWeb(app.name), systemImage: "arrow.up.right.square")
                             .font(.caption)
                     }
                 }
@@ -196,17 +220,17 @@ private struct ApplicationDetail: View {
 
     private var iconPicker: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Label("Replacement Icon", systemImage: "photo.badge.plus")
+            Label(strings.replacementIcon, systemImage: "photo.badge.plus")
                 .font(.headline)
 
             HStack(spacing: 14) {
                 IconTransitionView(appID: app.id, originalIcon: app.icon, newIconURL: store.selectedIconURL)
 
                 VStack(alignment: .leading, spacing: 8) {
-                    Text(store.selectedIconURL?.lastPathComponent ?? "No .icns file selected")
+                    Text(store.selectedIconURL?.lastPathComponent ?? strings.noIconSelected)
                         .font(.body.weight(.medium))
                         .lineLimit(1)
-                    Text(store.selectedIconURL?.path ?? "Choose an ICNS file to apply as this app's Finder icon.")
+                    Text(store.selectedIconURL?.path ?? strings.chooseIconHint)
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .lineLimit(2)
@@ -215,7 +239,7 @@ private struct ApplicationDetail: View {
                     Button {
                         store.chooseIcon()
                     } label: {
-                        Label("Choose ICNS", systemImage: "folder")
+                        Label(strings.chooseIcon, systemImage: "folder")
                     }
                     .controlSize(.large)
                 }
@@ -231,7 +255,7 @@ private struct ApplicationDetail: View {
             Button {
                 store.applySelectedIcon()
             } label: {
-                Label("Apply Icon", systemImage: "checkmark.circle")
+                Label(strings.applyIcon, systemImage: "checkmark.circle")
             }
             .buttonStyle(.borderedProminent)
             .controlSize(.large)
@@ -240,7 +264,7 @@ private struct ApplicationDetail: View {
             Button {
                 store.restoreOriginalIcon()
             } label: {
-                Label("Restore Original", systemImage: "arrow.uturn.backward")
+                Label(strings.restoreOriginal, systemImage: "arrow.uturn.backward")
             }
             .controlSize(.large)
             .disabled(store.isWorking)
@@ -248,7 +272,7 @@ private struct ApplicationDetail: View {
             Button {
                 store.revealSelectedApplication()
             } label: {
-                Label("Show in Finder", systemImage: "finder")
+                Label(strings.showInFinder, systemImage: "finder")
             }
             .controlSize(.large)
 
@@ -269,11 +293,11 @@ private struct ApplicationDetail: View {
                     .foregroundStyle(.blue)
                     .frame(width: 32)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("每周图标日程")
+                    Text(strings.weeklySchedule)
                         .font(.subheadline.weight(.medium))
                     Text(scheduleStore.schedules.contains(where: { $0.appPath == app.path })
-                         ? "已配置 — 点击管理"
-                         : "为此应用设置每天自动切换图标")
+                         ? strings.scheduleConfigured
+                         : strings.scheduleSetupHint)
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -292,19 +316,18 @@ private struct ApplicationDetail: View {
     private var metadata: some View {
         Grid(alignment: .leading, horizontalSpacing: 18, verticalSpacing: 10) {
             GridRow {
-                Text("Path").foregroundStyle(.secondary)
+                Text(strings.path).foregroundStyle(.secondary)
                 Text(app.path).textSelection(.enabled)
             }
             GridRow {
-                Text("Bundle ID").foregroundStyle(.secondary)
+                Text(strings.bundleID).foregroundStyle(.secondary)
                 Text(app.displayIdentifier).textSelection(.enabled)
             }
             GridRow {
-                Text("Version").foregroundStyle(.secondary)
+                Text(strings.version).foregroundStyle(.secondary)
                 Text(app.displayVersion).textSelection(.enabled)
             }
         }
         .font(.callout)
     }
 }
-

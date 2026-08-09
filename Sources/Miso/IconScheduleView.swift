@@ -44,14 +44,14 @@ struct IconScheduleView: View {
                 .font(.title2)
                 .foregroundStyle(.blue)
             VStack(alignment: .leading, spacing: 2) {
-                Text("每周图标日程")
+                Text(L.scheduleTitle)
                     .font(.headline)
-                Text("为应用配置一周七天的自动图标切换")
+                Text(L.scheduleSubtitle)
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
             Spacer()
-            Button("完成") { dismiss() }
+            Button(L.done) { dismiss() }
                 .buttonStyle(.borderedProminent)
                 .controlSize(.small)
         }
@@ -67,9 +67,9 @@ struct IconScheduleView: View {
             TodayBadge(weekday: scheduleStore.today)
 
             VStack(alignment: .leading, spacing: 2) {
-                Text("今天是\(scheduleStore.today.label)")
+                Text(L.todayIs(scheduleStore.today.label))
                     .font(.subheadline.weight(.medium))
-                Text("已为 \(scheduleStore.enabledCount) 个应用启用自动切换")
+                Text(L.enabledAppsCount(scheduleStore.enabledCount))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -80,7 +80,7 @@ struct IconScheduleView: View {
                 Button {
                     scheduleStore.forceApplyToday()
                 } label: {
-                    Label("立即应用今日图标", systemImage: "arrow.triangle.2.circlepath")
+                    Label(L.applyNow, systemImage: "arrow.triangle.2.circlepath")
                 }
                 .controlSize(.small)
                 .buttonStyle(.bordered)
@@ -130,7 +130,7 @@ struct IconScheduleView: View {
             Button {
                 showingAppPicker = true
             } label: {
-                Label("添加应用日程", systemImage: "plus.circle")
+                Label(L.addAppSchedule, systemImage: "plus.circle")
             }
             .buttonStyle(.bordered)
         }
@@ -206,7 +206,7 @@ private struct ScheduleCard: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(schedule.appName)
                     .font(.subheadline.weight(.semibold))
-                Text("\(schedule.configuredCount)/7 天已配置")
+                Text(L.daysConfigured(schedule.configuredCount))
                     .font(.caption2)
                     .foregroundStyle(.secondary)
             }
@@ -238,7 +238,7 @@ private struct ScheduleCard: View {
                     .foregroundStyle(.red.opacity(0.7))
             }
             .buttonStyle(.plain)
-            .help("删除此日程")
+            .help(L.deleteSchedule)
         }
     }
 
@@ -428,7 +428,7 @@ private struct SlotPickerPopover: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("选择 \(weekday.label) 图标")
+            Text(L.selectDayIcon(weekday.label))
                 .font(.subheadline.weight(.medium))
 
             // Quick pick from library
@@ -440,7 +440,7 @@ private struct SlotPickerPopover: View {
             Button {
                 pickFromFileSystem()
             } label: {
-                Label("从文件选择 .icns", systemImage: "folder")
+                Label(L.pickFromFile, systemImage: "folder")
             }
             .buttonStyle(.bordered)
             .controlSize(.small)
@@ -450,7 +450,7 @@ private struct SlotPickerPopover: View {
                     scheduleStore.clearSlot(scheduleID: schedule.id, weekday: weekday)
                     dismiss()
                 } label: {
-                    Label("移除图标", systemImage: "trash")
+                    Label(L.removeIcon, systemImage: "trash")
                 }
                 .buttonStyle(.bordered)
                 .controlSize(.small)
@@ -464,7 +464,7 @@ private struct SlotPickerPopover: View {
     private var libraryQuickPick: some View {
         let allIcons = libraryStore.resolved.values.flatMap { $0 }
         if allIcons.isEmpty {
-            Text("图标库为空 — 请先添加图标来源")
+            Text(L.libraryEmpty)
                 .font(.caption)
                 .foregroundStyle(.secondary)
         } else {
@@ -506,7 +506,7 @@ private struct SlotPickerPopover: View {
         panel.canChooseFiles = true
         panel.canChooseDirectories = false
         panel.allowsMultipleSelection = false
-        panel.message = "选择 .icns 图标文件用于\(weekday.label)"
+        panel.message = L.pickFileForDay(weekday.label)
         guard panel.runModal() == .OK, let url = panel.url else { return }
         scheduleStore.setSlot(scheduleID: schedule.id, weekday: weekday, iconPath: url.path)
         dismiss()
@@ -529,10 +529,10 @@ struct AppPickerSheet: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                Text("选择应用")
+                Text(L.selectApp)
                     .font(.headline)
                 Spacer()
-                Button("取消") { dismiss() }
+                Button(L.cancel) { dismiss() }
                     .buttonStyle(.plain)
                     .foregroundStyle(.secondary)
             }
@@ -542,7 +542,7 @@ struct AppPickerSheet: View {
 
             Divider()
 
-            TextField("搜索应用", text: $search)
+            TextField(L.searchApp, text: $search)
                 .textFieldStyle(.roundedBorder)
                 .padding(.horizontal, 16)
                 .padding(.vertical, 8)

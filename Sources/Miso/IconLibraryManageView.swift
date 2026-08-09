@@ -27,13 +27,13 @@ struct IconLibraryManageView: View {
 
     private var toolbar: some View {
         HStack {
-            Text("管理图标库")
+            Text(L.manageLibrary)
                 .font(.headline)
             Spacer()
-            Text("最多 \(IconLibraryConfig.maxCollections) 个收藏夹，每个最多 \(IconLibraryConfig.maxIconsPerCollection) 个图标")
+            Text(L.maxCollectionsHint(IconLibraryConfig.maxCollections, IconLibraryConfig.maxIconsPerCollection))
                 .font(.caption)
                 .foregroundStyle(.secondary)
-            Button("完成") { dismiss() }
+            Button(L.done) { dismiss() }
                 .buttonStyle(.borderedProminent)
                 .controlSize(.small)
         }
@@ -47,12 +47,12 @@ struct IconLibraryManageView: View {
         if library.config.collections.count < IconLibraryConfig.maxCollections {
             if addingCollection {
                 HStack {
-                    TextField("收藏夹名称", text: $newName)
+                    TextField(L.collectionName, text: $newName)
                         .textFieldStyle(.roundedBorder)
                         .onSubmit { confirmAdd() }
-                    Button("添加") { confirmAdd() }
+                    Button(L.add) { confirmAdd() }
                         .disabled(newName.trimmingCharacters(in: .whitespaces).isEmpty)
-                    Button("取消") { addingCollection = false; newName = "" }
+                    Button(L.cancel) { addingCollection = false; newName = "" }
                         .buttonStyle(.plain)
                         .foregroundStyle(.secondary)
                 }
@@ -60,12 +60,12 @@ struct IconLibraryManageView: View {
                 Button {
                     addingCollection = true
                 } label: {
-                    Label("新建收藏夹", systemImage: "folder.badge.plus")
+                    Label(L.newCollection, systemImage: "folder.badge.plus")
                 }
                 .buttonStyle(.bordered)
             }
         } else {
-            Text("已达到最多 \(IconLibraryConfig.maxCollections) 个收藏夹")
+            Text(L.maxCollectionsReached(IconLibraryConfig.maxCollections))
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
@@ -102,16 +102,16 @@ private struct CollectionEditor: View {
     private var header: some View {
         HStack(spacing: 8) {
             if editingName {
-                TextField("名称", text: $draftName)
+                TextField(L.nameField, text: $draftName)
                     .textFieldStyle(.roundedBorder)
                     .frame(maxWidth: 200)
                     .onSubmit { saveName() }
-                Button("保存") { saveName() }.controlSize(.small)
-                Button("取消") { editingName = false }.buttonStyle(.plain).foregroundStyle(.secondary)
+                Button(L.save) { saveName() }.controlSize(.small)
+                Button(L.cancel) { editingName = false }.buttonStyle(.plain).foregroundStyle(.secondary)
             } else {
-                Text(collection.name).font(.subheadline.weight(.semibold))
+                Text(collection.displayName).font(.subheadline.weight(.semibold))
                 Button {
-                    draftName = collection.name
+                    draftName = collection.displayName
                     editingName = true
                 } label: {
                     Image(systemName: "pencil").font(.caption)
@@ -128,7 +128,7 @@ private struct CollectionEditor: View {
                 }
                 .buttonStyle(.plain)
                 .foregroundStyle(.red.opacity(0.8))
-                .help("删除此收藏夹")
+                .help(L.deleteCollection)
             }
         }
     }
@@ -136,7 +136,7 @@ private struct CollectionEditor: View {
     @ViewBuilder
     private var sourcesList: some View {
         if collection.sources.isEmpty {
-            Text("暂无来源 — 添加文件夹或单个 .icns 文件")
+            Text(L.noSources)
                 .font(.caption)
                 .foregroundStyle(.tertiary)
                 .padding(.leading, 2)
@@ -154,7 +154,7 @@ private struct CollectionEditor: View {
             Button {
                 pickFolder()
             } label: {
-                Label("添加文件夹", systemImage: "folder")
+                Label(L.addFolder, systemImage: "folder")
             }
             .controlSize(.small)
             .buttonStyle(.bordered)
@@ -162,7 +162,7 @@ private struct CollectionEditor: View {
             Button {
                 pickFiles()
             } label: {
-                Label("添加文件", systemImage: "doc")
+                Label(L.addFile, systemImage: "doc")
             }
             .controlSize(.small)
             .buttonStyle(.bordered)
@@ -180,7 +180,7 @@ private struct CollectionEditor: View {
         panel.canChooseFiles = false
         panel.canChooseDirectories = true
         panel.allowsMultipleSelection = false
-        panel.message = "选择包含 .icns 文件的文件夹"
+        panel.message = L.pickFolderMessage
         guard panel.runModal() == .OK, let url = panel.url else { return }
         library.addSource(to: collection.id, path: url.path, isFolder: true)
     }
@@ -194,7 +194,7 @@ private struct CollectionEditor: View {
             UTType(filenameExtension: "icns") ?? .data,
             .png,
         ]
-        panel.message = "选择 .icns 图标文件"
+        panel.message = L.pickFileMessage
         guard panel.runModal() == .OK else { return }
         for url in panel.urls {
             library.addSource(to: collection.id, path: url.path, isFolder: false)

@@ -15,7 +15,7 @@ struct IconLibraryView: View {
 
     private var libraryHeader: some View {
         HStack {
-            Label("图标库", systemImage: "photo.stack")
+            Label(L.iconLibrary, systemImage: "photo.stack")
                 .font(.headline)
             Spacer()
             Button { library.showingManagement = true } label: {
@@ -23,14 +23,14 @@ struct IconLibraryView: View {
                     .foregroundStyle(.secondary)
             }
             .buttonStyle(.plain)
-            .help("管理图标库")
+            .help(L.manageLibrary)
         }
     }
 
     private var collectionsBody: some View {
         VStack(alignment: .leading, spacing: 4) {
             if library.config.collections.isEmpty {
-                Text("没有收藏夹 — 点击右上角管理按钮添加")
+                Text(L.noCollections)
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .padding(.vertical, 8)
@@ -79,7 +79,7 @@ private struct CollectionRow: View {
                     .font(.caption2.weight(.semibold))
                     .frame(width: 10)
                     .foregroundStyle(.secondary)
-                Text(collection.name)
+                Text(collection.displayName)
                     .font(.subheadline.weight(.medium))
                 if let count = library.resolved[collection.id]?.count {
                     Text("\(count)")
@@ -102,7 +102,7 @@ private struct CollectionRow: View {
         if library.resolved[collection.id] == nil {
             HStack { ProgressView().controlSize(.small); Spacer() }
         } else if icons.isEmpty {
-            Text("没有图标 — 在管理页面添加来源")
+            Text(L.noIcons)
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .padding(.leading, 4)
